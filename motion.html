@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bom Bo · Chuyển động</title>
+<style>
+body{margin:0;display:grid;place-items:center;min-height:100dvh;background:#101f1e;color:#ffebc6;font:16px system-ui}
+main{width:min(940px,96vw)}canvas{width:100%;display:block;background:#203332}
+header,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6em;padding:.75em 0}
+a{color:inherit}select,button{background:#253e39;color:inherit;font:inherit;border:1px solid #678378;border-radius:5px;padding:.4em}
+input{width:100%;accent-color:#ffc567;margin:0}output{color:#ffdb90}
+</style>
+<main><header><b>BOM BO · Chuyển động</b><a href="index.html">Vào game →</a></header>
+<canvas width="940" height="510"></canvas>
+<input type="range" min="0" max="999" value="0" aria-label="Vị trí trong chu kỳ">
+<footer><button>Tạm dừng</button><select id="mode" aria-label="Chuyển động"><option value="run">Chạy</option><option value="skip" selected>Chân sáo</option><option value="walk">Đi bộ</option><option value="basket">Đeo gùi</option><option value="rice">Nhặt lúa</option><option value="store">Hạ gùi</option></select><select id="rate" aria-label="Tốc độ"><option value="1">1×</option><option value=".5" selected>0,5×</option><option value=".25">0,25×</option></select>
+<select id="bag" aria-label="Gùi"><option value="-1">Không gùi</option><option value="0" selected>Gùi trống</option><option value="1">Một bó lúa</option></select>
+<output></output></footer></main>
+<script src="core/motion.js"></script><script src="core/nature.js"></script>
+<script>
+const g=document.querySelector('canvas').getContext('2d'),art={},scene='grove',vy=0,landing=0
+let run=0,skip=1,task=null,clock=0,x=0,phase=0,v=325,last=0,playing=true,load=0
+const el=s=>document.querySelector(s),slider=el('input'),control=el('button')
+function play(on){playing=on;control.textContent=on?'Tạm dừng':'Tiếp tục'}
+control.onclick=()=>play(!playing)
+function scrub(){
+ play(false);phase=+slider.value/1000
+ x=phase*(run?320:skip?strideLength:190);clock=task?phase*1.58:x/v
+ resetRig()
+ for(let i=59;i>=0;i--){phase=task?+slider.value/1000:((x-i*v/120)/(run?320:skip?strideLength:190)+1)%1;rigTick(1/120)}
+}
+slider.oninput=scrub
+function configure(){
+ const mode=el('#mode').value
+ run=Number(mode==='run');skip=Number(mode==='skip')
+ task=run||skip||mode==='walk'?null:mode
+ el('#bag').hidden=!!task
+ load=task?({basket:-1,rice:0,store:2})[task]:+el('#bag').value
+ v=task?0:run?(load===1?353:447):skip?(load===1?271:325):207
+ x=clock=phase=0;slider.value=0;resetRig()
+}
+el('#mode').onchange=el('#bag').onchange=configure
+function frame(ms){
+ const dt=Math.min(.05,(ms-last)/1000)*Number(el('#rate').value);last=ms
+ if(playing){
+  x+=dt*v;clock+=dt;phase=task?Math.min(1,(clock%2.25)/1.58):(x/(run?320:skip?strideLength:190))%1;rigTick(dt)
+  slider.value=Math.floor(phase*1000)
+ }
+ const p=phase*2%1
+ g.setTransform(1,0,0,1,0,0)
+ g.drawImage(art.grove,0,0,940,530);g.fillStyle='#10201dc0';g.fillRect(0,0,940,510)
+ g.translate(470,448);g.scale(1.32,1.32)
+ g.fillStyle='#eaae62';g.fillRect(-358,0,716,1)
+ for(let i=-360;i<=420;i+=30)g.fillRect(i-x%30,1,1,6)
+ shade(0,0,96,6)
+ g.translate(0,-run*runHeight(phase)-skip*skipHeight(p)*(load===1?.75:1))
+ hero(phase,task?0:1,clock,load,skip,0,0,0,task?{id:task,progress:phase}:null,run)
+ el('output').textContent=task?Math.round(phase*100)+'%':run?'Chạy':!skip?'Đi bộ':(phase<.5?'Chân gần · ':'Chân xa · ')+(p<takeoff?'Bước và nhún':p<touchdown?'Bật lên':p<.875?'Đáp cùng chân':'Đổi chân')
+ requestAnimationFrame(frame)
+}
+Promise.all(['grove','props','heads','parts'].map(n=>{const img=art[n]=new Image();img.src='core/art/'+n+'.png';return img.decode()})).then(()=>requestAnimationFrame(frame))
+</script></html>
+

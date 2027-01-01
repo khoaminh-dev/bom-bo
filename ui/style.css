@@ -1,0 +1,24 @@
+#ui{font:clamp(12px,1.18vw,20px) system-ui;color:#fff1ca;text-shadow:0 2px 4px #181006;user-select:none;background:linear-gradient(#0d181750,transparent 18%,transparent 85%,#0d1817aa)}
+#hint,#keys,#use,#pad{position:absolute}
+#hint{top:5%;left:4%;font-weight:600}
+#keys,#pad{bottom:4%;left:4%}
+#use{bottom:4%;right:4%}
+#ui button{font:inherit;color:inherit;background:#17251ce6;border:1px solid #d7b577;border-radius:6px;padding:.5em 1em;touch-action:none;cursor:pointer}
+#keys{white-space:pre-wrap}#pad{display:none}
+@media(pointer:coarse),(max-width:750px){#keys{display:none}#pad{display:block}}
+@media(pointer:coarse),(max-width:750px){#use{bottom:19%}#pad button{padding:.6em .85em;margin-right:3px}}
+
+@media(max-width:1000px){#keys{font-size:11px}#use{bottom:18%}}
+@media(max-width:540px){#pad button{padding:.32em .5em;font-size:11px}#use{font-size:11px;bottom:23%}}
+#ui #music{position:absolute;right:4%;top:4%;padding:.35em .75em;font-size:.89em;background:#16261cc2;border-color:#e8cd8870}
+#ui.cinema #pad,#ui.cinema #keys{display:none}
+#chapter{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;padding-bottom:17%;background:linear-gradient(transparent 22%,#1b100662 50%,#120905ed);text-align:center}
+#chapter[hidden],#caption[hidden]{display:none}
+#chapter strong{font:500 clamp(22px,4.45vw,78px) "Times New Roman",serif;letter-spacing:-.025em;color:#fff4d9;text-shadow:0 .04em .22em #1c1003}
+#chapter small{letter-spacing:.32em;color:#ffcf85;font-weight:650;margin:0 0 1em}
+#ui.bookend #use{bottom:11%;right:auto;left:50%;transform:translateX(-50%);padding:.65em 1.9em;border-radius:2em;background:#f9dc9e;color:#352012;font-weight:600}
+#caption{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);max-width:66%;width:max-content;text-align:center;color:#fff7e3;background:linear-gradient(90deg,transparent,#160f09c9 8%,#160f09c9 92%,transparent);padding:.6em 2.8em .8em;font-size:clamp(13px,1.7vw,30px);line-height:1.4;text-shadow:0 1px 4px #190d01}
+#caption b{display:block;font-size:.8em;color:#ffce7c;letter-spacing:.04em}
+#ui.cinema #caption{bottom:7%}
+#ui.cinema:not(.bookend) #use{bottom:5%;font-size:.9em}
+@media(max-width:750px){#caption{bottom:22%;padding:.4em 1.5em}#ui.bookend #use{bottom:7%}}
